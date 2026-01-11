@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocDefender - Scan Result</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+
+        .scan-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 300;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .content {
+            padding: 30px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        /* Scrollbar styling */
+        .content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .content::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+
+        /* PROGRESS VIEW */
+        #progress-view {
+            display: block;
+        }
+
+        .progress-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .progress-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .progress-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d3436;
+            margin-bottom: 5px;
+        }
+
+        .progress-subtitle {
+            color: #636e72;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar-container {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .progress-percentage {
+            text-align: center;
+            font-weight: 600;
+            color: #667eea;
+            margin-top: 5px;
+            font-size: 0.9rem;
+        }
+
+        .checks-container {
+            margin-top: 30px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .check-item.pending {
+            opacity: 0.5;
+        }
+
+        .check-item.active {
+            background: #e7f3ff;
+            border-left-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .check-item.completed {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+
+        .check-icon {
+            font-size: 1.8rem;
+            margin-right: 15px;
+            min-width: 35px;
+            text-align: center;
+        }
+
+        .check-icon.spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .check-details {
+            flex: 1;
+        }
+
+        .check-title {
+            font-weight: 600;
+            color: #2d3436;
+            margin-bottom: 3px;
+            font-size: 0.95rem;
+        }
+
+        .check-description {
+            font-size: 0.8rem;
+            color: #636e72;
+        }
+
+        .check-status {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .check-status.pending {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+
+        .check-status.checking {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .check-status.complete {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .current-step {
+            text-align: center;
+            padding: 15px;
+            margin: 20px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* SCAN RESULT VIEW */
+        #scan-result {
+            display: none;
+        }
+
+        .status-banner {
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+        }
+
+        .status-banner.safe {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+        }
+
+        .status-banner.unsafe {
+            background: linear-gradient(135deg, #e17055 0%, #d63031 100%);
+            color: white;
+        }
+
+        .status-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .recommendation-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-top: 10px;
+        }
+
+        .recommendation-allow {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        .recommendation-warn {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        .recommendation-block {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        /* CIA Score Card */
+        .cia-score-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .cia-score-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            font-weight: 300;
+        }
+
+        .cia-score-value {
+            font-size: 4rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+
+        .cia-pillars {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            gap: 15px;
+        }
+
+        .cia-pillar {
+            flex: 1;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .cia-pillar-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .cia-pillar-name {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .cia-pillar-score {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        /* File Info Card */
+        .file-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .file-info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .file-info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .file-info strong {
+            color: #2d3436;
+        }
+
+        .file-info span {
+            color: #636e72;
+        }
+
+        .filename-display {
+            font-weight: 600;
+            color: #2d3436;
+            word-break: break-word;
+        }
+
+        /* CIA Principle Section */
+        .cia-principle {
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            border: 2px solid #e9ecef;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cia-header {
+            background: white;
+            padding: 20px;
+            border-bottom: 3px solid;
+        }
+
+        .cia-header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .cia-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cia-icon {
+            font-size: 2.5rem;
+        }
+
+        .cia-title-group h3 {
+            margin: 0;
+            color: #2d3436;
+            font-size: 1.5rem;
+        }
+
+        .cia-description {
+            margin: 5px 0 0 0;
+            color: #636e72;
+            font-size: 0.9rem;
+        }
+
+        .cia-header-right {
+            text-align: right;
+        }
+
+        .cia-score {
+            font-size: 2.5rem;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .severity-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .severity-low {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .severity-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .severity-high {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .severity-critical {
+            background: #dc3545;
+            color: white;
+        }
+
+        .severity-unknown {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+
+        /* CIA Body */
+        .cia-body {
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        /* Finding Items */
+        .finding-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-left: 4px solid;
+            transition: all 0.3s ease;
+        }
+
+        .finding-item:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transform: translateX(2px);
+        }
+
+        .finding-item.pass {
+            border-left-color: #28a745;
+        }
+
+        .finding-item.warn {
+            border-left-color: #ffc107;
+        }
+
+        .finding-item.fail {
+            border-left-color: #dc3545;
+        }
+
+        .finding-item.info {
+            border-left-color: #17a2b8;
+        }
+
+        .finding-header {
+            display: flex;
+            align-items: start;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .finding-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .finding-content {
+            flex: 1;
+        }
+
+        .finding-title {
+            font-weight: 600;
+            color: #2d3436;
+            margin-bottom: 5px;
+            font-size: 0.95rem;
+        }
+
+        .finding-detail {
+            color: #636e72;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+
+        .finding-recommendation {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #856404;
+            margin-top: 10px;
+        }
+
+        .finding-recommendation strong {
+            color: #856404;
+        }
+
+        .finding-algorithm {
+            background: #e7f3ff;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #0c5460;
+            margin-top: 8px;
+        }
+
+        /* Hash Display */
+        .hash-display {
+            background: #2d3436;
+            color: #dfe6e9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+        }
+
+        .hash-title {
+            font-weight: bold;
+            color: #74b9ff;
+            margin-bottom: 10px;
+        }
+
+        .hash-row {
+            margin: 5px 0;
+            padding: 5px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 4px;
+        }
+
+        .hash-label {
+            color: #fdcb6e;
+            font-weight: bold;
+        }
+        .technical-details {
+    margin-top: 20px;
+    padding: 15px;
+    background: #2d3436;
+    color: #dfe6e9;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+}
+
+.technical-title {
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #74b9ff;
+    font-size: 1rem;
+}
+
+.tech-item {
+    margin: 5px 0;
+    padding: 8px 8px 8px 25px;
+    position: relative;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+    line-height: 1.5;
+}
+
+.tech-item:before {
+    content: '→';
+    position: absolute;
+    left: 8px;
+    color: #00b894;
+    font-weight: bold;
+}
+
+/* Enhanced Hash Display */
+.hash-display {
+    background: #2d3436;
+    color: #dfe6e9;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+}
+
+.hash-title {
+    font-weight: bold;
+    color: #74b9ff;
+    margin-bottom: 12px;
+    font-size: 1rem;
+}
+
+.hash-row {
+    margin: 8px 0;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+    word-break: break-all;
+}
+
+.hash-label {
+    color: #fdcb6e;
+    font-weight: bold;
+    display: inline-block;
+    min-width: 100px;
+}
+
+/* Enhanced Threat Modeling Styles */
+.threat-section {
+    margin: 20px 0;
+    padding: 25px;
+    background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+    border-radius: 12px;
+    border-left: 4px solid #ff9800;
+    box-shadow: 0 2px 8px rgba(255, 152, 0, 0.2);
+}
+
+.threat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid rgba(255, 152, 0, 0.3);
+}
+
+.threat-header h3 {
+    margin: 0;
+    color: #e65100;
+    font-size: 1.5rem;
+}
+
+.threat-count {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: 0 2px 4px rgba(255, 152, 0, 0.3);
+}
+
+.threat-item {
+    background: white;
+    padding: 18px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    border-left: 4px solid #ff9800;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.threat-item:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transform: translateX(2px);
+}
+
+.threat-title {
+    font-weight: 600;
+    color: #2d3436;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.1rem;
+}
+
+.threat-finding {
+    color: #636e72;
+    font-size: 0.95rem;
+    margin: 10px 0;
+    padding: 10px;
+    background: rgba(255, 152, 0, 0.05);
+    border-radius: 6px;
+    line-height: 1.5;
+}
+
+.threat-impact {
+    background: #ffebee;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    color: #c62828;
+    margin-top: 10px;
+    border-left: 3px solid #e53935;
+}
+
+.threat-impact:before {
+    content: '⚠️ ';
+    font-weight: bold;
+}
+
+.threat-mitigation {
+    background: #e8f5e9;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    color: #2e7d32;
+    margin-top: 10px;
+    border-left: 3px solid #4caf50;
+}
+
+.threat-mitigation:before {
+    content: '✓ ';
+    font-weight: bold;
+}
+
+/* Enhanced Vulnerability Styles */
+.vuln-section {
+    margin: 20px 0;
+    padding: 25px;
+    background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+    border-radius: 12px;
+    border-left: 4px solid #e91e63;
+    box-shadow: 0 2px 8px rgba(233, 30, 99, 0.2);
+}
+
+.vuln-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid rgba(233, 30, 99, 0.3);
+}
+
+.vuln-header h3 {
+    margin: 0;
+    color: #880e4f;
+    font-size: 1.5rem;
+}
+
+.vuln-count {
+    background: linear-gradient(135deg, #e91e63 0%, #c2185b 100%);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: 0 2px 4px rgba(233, 30, 99, 0.3);
+}
+
+.vuln-item {
+    background: white;
+    padding: 18px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    border-left: 4px solid #e91e63;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.vuln-item:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transform: translateX(2px);
+}
+
+.vuln-title {
+    font-weight: 600;
+    color: #2d3436;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.1rem;
+}
+
+.vuln-description {
+    color: #636e72;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+/* Enhanced Finding Algorithm Display */
+.finding-algorithm {
+    background: linear-gradient(135deg, #e7f3ff 0%, #bbdefb 100%);
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    color: #0c5460;
+    margin-top: 10px;
+    border-left: 3px solid #2196f3;
+}
+
+.finding-algorithm:before {
+    content: '🔬 ';
+    font-weight: bold;
+}
+
+/* Severity Badges Enhancement */
+.severity-badge {
+    padding: 6px 14px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    display: inline-block;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.severity-low {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    color: #155724;
+}
+
+.severity-medium {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    color: #856404;
+}
+
+.severity-high {
+    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+    color: #721c24;
+}
+
+.severity-critical {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    color: white;
+}
+
+.severity-unknown {
+    background: #e9ecef;
+    color: #6c757d;
+}
+
+/* Enhanced Finding Recommendations */
+.finding-recommendation {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    color: #856404;
+    margin-top: 10px;
+    border-left: 3px solid #ffc107;
+}
+
+.finding-recommendation:before {
+    content: '💡 ';
+    font-weight: bold;
+}
+
+.finding-recommendation strong {
+    color: #856404;
+    display: block;
+    margin-bottom: 5px;
+}
+
+/* Collapsible Sections */
+.collapsible {
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.3s ease;
+}
+
+.collapsible:hover {
+    opacity: 0.8;
+}
+
+.collapsible-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease-out;
+}
+
+.collapsible-content.expanded {
+    max-height: 10000px;
+    transition: max-height 0.6s ease-in;
+}
+
+.collapse-icon {
+    transition: transform 0.3s ease;
+    display: inline-block;
+    margin-left: 8px;
+}
+
+.collapse-icon.expanded {
+    transform: rotate(180deg);
+}
+
+/* Info Boxes for Additional Context */
+.info-box {
+    background: linear-gradient(135deg, #e7f3ff 0%, #bbdefb 100%);
+    border-left: 4px solid #2196f3;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    font-size: 0.9rem;
+    color: #0c5460;
+}
+
+.info-box:before {
+    content: 'ℹ️ ';
+    font-weight: bold;
+}
+
+.warning-box {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    font-size: 0.9rem;
+    color: #856404;
+}
+
+.warning-box:before {
+    content: '⚠️ ';
+    font-weight: bold;
+}
+
+/* Attack Surface Display */
+.attack-surface-item {
+    display: inline-block;
+    background: rgba(255, 152, 0, 0.2);
+    padding: 6px 12px;
+    border-radius: 8px;
+    margin: 4px;
+    font-size: 0.85rem;
+    color: #e65100;
+    border: 1px solid rgba(255, 152, 0, 0.4);
+}
+
+/* Methodology Badge */
+.methodology-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin: 10px 0;
+    box-shadow: 0 2px 4px rgba(102, 126, 234, 0.3);
+}
+
+/* Print Styles */
+@media print {
+    .close-btn,
+    .action-buttons {
+        display: none;
+    }
+
+    .scan-container {
+        box-shadow: none;
+    }
+
+    .collapsible-content {
+        max-height: none !important;
+    }
+}
+
+        /* Technical Details */
+        .technical-details {
+            margin-top: 20px;
+            padding: 15px;
+            background: #2d3436;
+            color: #dfe6e9;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+
+        .technical-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #74b9ff;
+        }
+
+        .tech-item {
+            margin: 5px 0;
+            padding-left: 15px;
+            position: relative;
+        }
+
+        .tech-item:before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #00b894;
+        }
+
+        /* Crypto Operations */
+        .crypto-operations {
+            margin-top: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+        }
+
+        .crypto-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .crypto-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .crypto-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .crypto-algo {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 0.95rem;
+        }
+
+        .crypto-status {
+            font-size: 0.85rem;
+        }
+
+        /* Threat Modeling Section */
+        .threat-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #fff3e0;
+            border-radius: 12px;
+            border-left: 4px solid #ff9800;
+        }
+
+        .threat-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .threat-header h3 {
+            margin: 0;
+            color: #e65100;
+        }
+
+        .threat-count {
+            background: #ff9800;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .threat-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #ff9800;
+        }
+
+        .threat-title {
+            font-weight: 600;
+            color: #2d3436;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .threat-finding {
+            color: #636e72;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .threat-impact {
+            background: #ffebee;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #c62828;
+            margin-top: 8px;
+        }
+
+        .threat-mitigation {
+            background: #e8f5e9;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #2e7d32;
+            margin-top: 8px;
+        }
+
+        /* Vulnerability Section */
+        .vuln-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #fce4ec;
+            border-radius: 12px;
+            border-left: 4px solid #e91e63;
+        }
+
+        .vuln-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .vuln-header h3 {
+            margin: 0;
+            color: #880e4f;
+        }
+
+        .vuln-count {
+            background: #e91e63;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .vuln-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #e91e63;
+        }
+
+        .vuln-title {
+            font-weight: 600;
+            color: #2d3436;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .vuln-description {
+            color: #636e72;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        /* Risk Section */
+        .risks-section {
+            margin: 20px 0;
+        }
+
+        .section-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2d3436;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .risk-item {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            color: #856404;
+            font-size: 0.9rem;
+        }
+
+        .risk-item.danger {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+            color: #721c24;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .btn-close {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-close:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        /* Collapsible sections */
+        .collapsible {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .collapsible-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .collapsible-content.expanded {
+            max-height: 5000px;
+        }
+
+        .collapse-icon {
+            transition: transform 0.3s ease;
+            display: inline-block;
+        }
+
+        .collapse-icon.expanded {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body>
+    <div class="scan-container">
+        <div class="header">
+            <button class="close-btn" onclick="window.close()" title="Close">×</button>
+            <h1>🛡️ DocDefender</h1>
+            <p>Comprehensive Security Analysis</p>
+        </div>
+
+        <div class="content">
+            <!-- PROGRESS VIEW -->
+            <div id="progress-view">
+                <div class="progress-header">
+                    <div class="progress-icon" id="progressIcon">⏳</div>
+                    <div class="progress-title">Scanning File Security</div>
+                    <div class="progress-subtitle" id="progressMessage">Preparing analysis...</div>
+                </div>
+
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="progressBar"></div>
+                </div>
+                <div class="progress-percentage" id="progressPercent">0%</div>
+
+                <div class="current-step" id="currentStep">Starting scan...</div>
+
+                <div class="checks-container">
+                    <div class="check-item pending" id="check-download">
+                        <div class="check-icon">📥</div>
+                        <div class="check-details">
+                            <div class="check-title">File Download</div>
+                            <div class="check-description">Retrieving file for analysis</div>
+                        </div>
+                        <span class="check-status pending">Pending</span>
+                    </div>
+
+                    <div class="check-item pending" id="check-confidentiality">
+                        <div class="check-icon">🔐</div>
+                        <div class="check-details">
+                            <div class="check-title">Confidentiality Analysis</div>
+                            <div class="check-description">Checking for data exposure risks</div>
+                        </div>
+                        <span class="check-status pending">Pending</span>
+                    </div>
+
+                    <div class="check-item pending" id="check-integrity">
+                        <div class="check-icon">✓</div>
+                        <div class="check-details">
+                            <div class="check-title">Integrity Verification</div>
+                            <div class="check-description">Validating file hasn't been tampered with</div>
+                        </div>
+                        <span class="check-status pending">Pending</span>
+                    </div>
+
+                    <div class="check-item pending" id="check-authenticity">
+                        <div class="check-icon">🔏</div>
+                        <div class="check-details">
+                            <div class="check-title">Authenticity Validation</div>
+                            <div class="check-description">Verifying file source legitimacy</div>
+                        </div>
+                        <span class="check-status pending">Pending</span>
+                    </div>
+
+                    <div class="check-item pending" id="check-threats">
+                        <div class="check-icon">🛡️</div>
+                        <div class="check-details">
+                            <div class="check-title">Threat Analysis</div>
+                            <div class="check-description">STRIDE threat modeling</div>
+                        </div>
+                        <span class="check-status pending">Pending</span>
+                    </div>
+
+                    <div class="check-item pending" id="check-security">
+                        <div class="check-icon">🔒</div>
+                        <div class="check-details">
+                            <div class="check-title">Security Testing</div>
+                            <div class="check-description">Vulnerability scanning</div>
+                        </div>
+                        <span class="check-status pending">Pending</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCAN RESULT VIEW -->
+            <div id="scan-result" style="display: none;">
+                <!-- Content populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+    <script src="scan_result.js"></script>
+</body>
+</html>

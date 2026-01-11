@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocDefender - Scan Logs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .controls {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e1e8ed;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #e1e8ed;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .filter-btn:hover {
+            border-color: #667eea;
+        }
+
+        .stats-bar {
+            padding: 15px 30px;
+            background: #f8f9fa;
+            display: flex;
+            gap: 30px;
+            border-bottom: 1px solid #e1e8ed;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #636e72;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #2d3436;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #e1e8ed;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        thead {
+            background: #f8f9fa;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #2d3436;
+            border-bottom: 2px solid #e1e8ed;
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        th:hover {
+            background: #e9ecef;
+        }
+
+        th .sort-icon {
+            margin-left: 5px;
+            font-size: 0.8rem;
+            opacity: 0.5;
+        }
+
+        th.sorted .sort-icon {
+            opacity: 1;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f3f5;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .filename-cell {
+            font-weight: 500;
+            color: #2d3436;
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-safe {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .risk-count {
+            font-weight: 600;
+            color: #e17055;
+        }
+
+        .threat-count {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #fdcb6e;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .vuln-count {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #ff7675;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .timestamp {
+            color: #636e72;
+            font-size: 0.85rem;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-view {
+            padding: 6px 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .btn-view:hover {
+            background: #5568d3;
+            transform: translateY(-1px);
+        }
+
+        .btn-delete {
+            padding: 6px 12px;
+            background: #e17055;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: #d63031;
+            transform: translateY(-1px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #636e72;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .export-btn {
+            padding: 10px 20px;
+            background: #00b894;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .export-btn:hover {
+            background: #00a085;
+            transform: translateY(-1px);
+        }
+
+        .clear-all-btn {
+            padding: 10px 20px;
+            background: #e17055;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .clear-all-btn:hover {
+            background: #d63031;
+            transform: translateY(-1px);
+        }
+
+        .file-hash {
+            font-family: monospace;
+            font-size: 0.75rem;
+            color: #636e72;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+            padding: 20px;
+            border-top: 1px solid #e1e8ed;
+        }
+
+        .page-btn {
+            padding: 8px 15px;
+            border: 1px solid #e1e8ed;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .page-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .confidence-badge {
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .confidence-high {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .confidence-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .confidence-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .sync-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            background: #e7f3ff;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            color: #0c5460;
+        }
+
+        .sync-indicator.syncing {
+            background: #fff3cd;
+        }
+
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00b894;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Scan Logs</h1>
+            <p>Complete history of all file security scans</p>
+        </div>
+
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="🔍 Search by filename, hash, or file type...">
+            </div>
+            <div class="filter-group">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="safe">Safe</button>
+                <button class="filter-btn" data-filter="warning">Warnings</button>
+                <button class="filter-btn" data-filter="blocked">Blocked</button>
+            </div>
+            <div class="sync-indicator" id="syncStatus">
+                <span class="sync-dot"></span>
+                <span>Live Updates Active</span>
+            </div>
+            <button class="export-btn" id="exportBtn">📥 Export CSV</button>
+            <button class="clear-all-btn" id="clearAllBtn">🗑️ Clear All</button>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="stat-label">Total Scans:</span>
+                <span class="stat-value" id="totalScans">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Safe Files:</span>
+                <span class="stat-value" style="color: #00b894;" id="safeCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Threats Blocked:</span>
+                <span class="stat-value" style="color: #e17055;" id="threatsCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Warnings:</span>
+                <span class="stat-value" style="color: #fdcb6e;" id="warningsCount">0</span>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="table-container">
+                <table id="logsTable">
+                    <thead>
+                        <tr>
+                            <th data-sort="timestamp">Timestamp <span class="sort-icon">↕</span></th>
+                            <th data-sort="filename">Filename <span class="sort-icon">↕</span></th>
+                            <th data-sort="status">Status <span class="sort-icon">↕</span></th>
+                            <th data-sort="risks">Risks <span class="sort-icon">↕</span></th>
+                            <th data-sort="threats">Threats <span class="sort-icon">↕</span></th>
+                            <th data-sort="vulns">Vulns <span class="sort-icon">↕</span></th>
+                            <th data-sort="size">Size <span class="sort-icon">↕</span></th>
+                            <th data-sort="type">Type <span class="sort-icon">↕</span></th>
+                            <th data-sort="confidence">Confidence <span class="sort-icon">↕</span></th>
+                            <th>Hash</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <div class="empty-state-icon">🔭</div>
+                <h3>No Scan Logs Found</h3>
+                <p>Scan results will appear here once you download and scan files</p>
+            </div>
+
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+
+    <script>
+        let allScans = [];
+        let filteredScans = [];
+        let currentFilter = 'all';
+        let currentSort = { column: 'timestamp', direction: 'desc' };
+        let currentPage = 1;
+        const itemsPerPage = 20;
+        let lastStats = {};
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadScans();
+            setupEventListeners();
+            startRealtimeMonitoring();
+        });
+
+        // Real-time monitoring with multiple strategies
+        function startRealtimeMonitoring() {
+            // Strategy 1: Storage change listener
+            chrome.storage.onChanged.addListener((changes, namespace) => {
+                if (namespace === 'local') {
+                    if (changes.recentScans || changes.stats) {
+                        console.log('🔄 Storage changed, reloading...', {
+                            recentScans: changes.recentScans ? 'updated' : 'no change',
+                            stats: changes.stats ? 'updated' : 'no change'
+                        });
+                        showSyncIndicator();
+                        loadScans();
+                    }
+                }
+            });
+
+            // Strategy 2: Polling every 2 seconds
+            setInterval(async () => {
+                const result = await chrome.storage.local.get(['recentScans', 'stats']);
+                const newScansCount = (result.recentScans || []).length;
+                const newStats = result.stats || {};
+
+                // Check if data has changed
+                if (newScansCount !== allScans.length ||
+                    JSON.stringify(newStats) !== JSON.stringify(lastStats)) {
+                    console.log('🔄 Polling detected changes, reloading...', {
+                        oldCount: allScans.length,
+                        newCount: newScansCount
+                    });
+                    showSyncIndicator();
+                    await loadScans();
+                }
+            }, 2000);
+
+            // Strategy 3: Message listener
+            chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+                if (message.action === 'scanCompleted' || message.action === 'storageUpdated') {
+                    console.log('📨 Received update message:', message.action);
+                    showSyncIndicator();
+                    loadScans();
+                    sendResponse({ received: true });
+                }
+                return true;
+            });
+
+            console.log('✅ Real-time monitoring started with 3 strategies');
+        }
+
+        function showSyncIndicator() {
+            const syncStatus = document.getElementById('syncStatus');
+            syncStatus.classList.add('syncing');
+            syncStatus.innerHTML = '<span class="sync-dot"></span><span>Syncing...</span>';
+
+            setTimeout(() => {
+                syncStatus.classList.remove('syncing');
+                syncStatus.innerHTML = '<span class="sync-dot"></span><span>Live Updates Active</span>';
+            }, 1000);
+        }
+
+        async function loadScans() {
+            try {
+                const result = await chrome.storage.local.get(['recentScans', 'stats']);
+                const newScans = result.recentScans || [];
+                const newStats = result.stats || { scansToday: 0, threatsBlocked: 0, totalScans: 0 };
+
+                // Only update if data actually changed
+                const scansChanged = JSON.stringify(newScans) !== JSON.stringify(allScans);
+                const statsChanged = JSON.stringify(newStats) !== JSON.stringify(lastStats);
+
+                if (!scansChanged && !statsChanged) {
+                    return; // No changes, skip update
+                }
+
+                console.log('📊 Loading scans:', {
+                    count: newScans.length,
+                    previousCount: allScans.length,
+                    scansChanged,
+                    statsChanged
+                });
+
+                allScans = newScans;
+                lastStats = newStats;
+                filteredScans = [...allScans];
+
+                updateStats();
+                applyFilter(); // This will call renderTable
+            } catch (error) {
+                console.error('❌ Error loading scans:', error);
+            }
+        }
+
+        function updateStats() {
+            const safeCount = allScans.filter(s => s.is_safe).length;
+            const blockedCount = allScans.filter(s => !s.is_safe && s.recommendation === 'BLOCK').length;
+            const warningCount = allScans.filter(s => s.recommendation === 'WARN').length;
+
+            document.getElementById('totalScans').textContent = allScans.length;
+            document.getElementById('safeCount').textContent = safeCount;
+            document.getElementById('threatsCount').textContent = blockedCount;
+            document.getElementById('warningsCount').textContent = warningCount;
+
+            console.log('📈 Stats updated:', { total: allScans.length, safe: safeCount, blocked: blockedCount, warnings: warningCount });
+        }
+
+        function setupEventListeners() {
+            // Search
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                filteredScans = allScans.filter(scan => {
+                    return scan.filename.toLowerCase().includes(query) ||
+                           (scan.file_hash && scan.file_hash.toLowerCase().includes(query)) ||
+                           (scan.file_type_detected && scan.file_type_detected.toLowerCase().includes(query));
+                });
+                currentPage = 1;
+                renderTable();
+            });
+
+            // Filters
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentFilter = btn.dataset.filter;
+                    applyFilter();
+                });
+            });
+
+            // Sort
+            document.querySelectorAll('th[data-sort]').forEach(th => {
+                th.addEventListener('click', () => {
+                    const column = th.dataset.sort;
+                    const direction = currentSort.column === column && currentSort.direction === 'asc' ? 'desc' : 'asc';
+                    sortScans(column, direction);
+                });
+            });
+
+            // Export
+            document.getElementById('exportBtn').addEventListener('click', exportToCSV);
+
+            // Clear all
+            document.getElementById('clearAllBtn').addEventListener('click', clearAllLogs);
+        }
+
+        function applyFilter() {
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+
+            filteredScans = allScans.filter(scan => {
+                const matchesSearch = !searchQuery ||
+                    scan.filename.toLowerCase().includes(searchQuery) ||
+                    (scan.file_hash && scan.file_hash.toLowerCase().includes(searchQuery)) ||
+                    (scan.file_type_detected && scan.file_type_detected.toLowerCase().includes(searchQuery));
+
+                if (!matchesSearch) return false;
+
+                switch(currentFilter) {
+                    case 'safe':
+                        return scan.is_safe;
+                    case 'warning':
+                        return scan.recommendation === 'WARN';
+                    case 'blocked':
+                        return !scan.is_safe && scan.recommendation === 'BLOCK';
+                    default:
+                        return true;
+                }
+            });
+
+            currentPage = 1;
+            sortScans(currentSort.column, currentSort.direction);
+        }
+
+        function sortScans(column, direction) {
+            currentSort = { column, direction };
+
+            document.querySelectorAll('th[data-sort]').forEach(th => {
+                th.classList.remove('sorted');
+                const icon = th.querySelector('.sort-icon');
+                icon.textContent = '↕';
+            });
+
+            const th = document.querySelector(`th[data-sort="${column}"]`);
+            if (th) {
+                th.classList.add('sorted');
+                const icon = th.querySelector('.sort-icon');
+                icon.textContent = direction === 'asc' ? '↑' : '↓';
+            }
+
+            filteredScans.sort((a, b) => {
+                let aVal, bVal;
+
+                switch(column) {
+                    case 'timestamp':
+                        aVal = a.timestamp || 0;
+                        bVal = b.timestamp || 0;
+                        break;
+                    case 'filename':
+                        aVal = a.filename || '';
+                        bVal = b.filename || '';
+                        break;
+                    case 'status':
+                        aVal = a.is_safe ? 0 : (a.recommendation === 'WARN' ? 1 : 2);
+                        bVal = b.is_safe ? 0 : (b.recommendation === 'WARN' ? 1 : 2);
+                        break;
+                    case 'risks':
+                        aVal = a.risks ? a.risks.length : 0;
+                        bVal = b.risks ? b.risks.length : 0;
+                        break;
+                    case 'threats':
+                        aVal = a.fullResult?.threat_modeling?.threat_count || 0;
+                        bVal = b.fullResult?.threat_modeling?.threat_count || 0;
+                        break;
+                    case 'vulns':
+                        aVal = a.fullResult?.security_testing?.vulnerability_count || 0;
+                        bVal = b.fullResult?.security_testing?.vulnerability_count || 0;
+                        break;
+                    case 'size':
+                        aVal = a.file_size || 0;
+                        bVal = b.file_size || 0;
+                        break;
+                    case 'type':
+                        aVal = a.file_type_detected || '';
+                        bVal = b.file_type_detected || '';
+                        break;
+                    case 'confidence':
+                        const confOrder = { high: 2, medium: 1, low: 0 };
+                        aVal = confOrder[a.confidence] || 0;
+                        bVal = confOrder[b.confidence] || 0;
+                        break;
+                    default:
+                        return 0;
+                }
+
+                if (typeof aVal === 'string') {
+                    return direction === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+                }
+                return direction === 'asc' ? aVal - bVal : bVal - aVal;
+            });
+
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('logsTableBody');
+            const emptyState = document.getElementById('emptyState');
+
+            if (filteredScans.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                document.querySelector('.pagination').style.display = 'none';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            document.querySelector('.pagination').style.display = 'flex';
+
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageScans = filteredScans.slice(start, end);
+
+            tbody.innerHTML = pageScans.map((scan, index) => {
+                const statusClass = scan.is_safe ? 'status-safe' :
+                                  (scan.recommendation === 'WARN' ? 'status-warning' : 'status-danger');
+                const statusText = scan.is_safe ? '✓ Safe' :
+                                 (scan.recommendation === 'WARN' ? '⚠ Warning' : '✗ Blocked');
+
+                const riskCount = scan.risks ? scan.risks.length : 0;
+                const threatCount = scan.fullResult?.threat_modeling?.threat_count || 0;
+                const vulnCount = scan.fullResult?.security_testing?.vulnerability_count || 0;
+
+                const confClass = `confidence-${scan.confidence || 'medium'}`;
+
+                return `
+                    <tr>
+                        <td class="timestamp">${new Date(scan.timestamp).toLocaleString()}</td>
+                        <td class="filename-cell" title="${escapeHtml(scan.filename)}">${escapeHtml(scan.filename)}</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td><span class="risk-count">${riskCount}</span></td>
+                        <td>${threatCount > 0 ? `<span class="threat-count">${threatCount}</span>` : '-'}</td>
+                        <td>${vulnCount > 0 ? `<span class="vuln-count">${vulnCount}</span>` : '-'}</td>
+                        <td>${formatFileSize(scan.file_size)}</td>
+                        <td>${scan.file_type_detected || 'Unknown'}</td>
+                        <td><span class="confidence-badge ${confClass}">${scan.confidence || 'medium'}</span></td>
+                        <td class="file-hash" title="${scan.file_hash || 'N/A'}">${scan.file_hash ? scan.file_hash.substring(0, 12) + '...' : 'N/A'}</td>
+                        <td class="action-btns">
+                            <button class="btn-view" onclick="viewScanDetails(${start + index})">👁️ View</button>
+                            <button class="btn-delete" onclick="deleteScan(${start + index})">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            renderPagination();
+        }
+
+        function renderPagination() {
+            const pagination = document.getElementById('pagination');
+            const totalPages = Math.ceil(filteredScans.length / itemsPerPage);
+
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            let html = `
+                <button class="page-btn" onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>← Prev</button>
+            `;
+
+            for (let i = 1; i <= Math.min(totalPages, 10); i++) {
+                html += `
+                    <button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">${i}</button>
+                `;
+            }
+
+            if (totalPages > 10) {
+                html += `<span style="padding: 0 10px;">...</span>`;
+                html += `<button class="page-btn" onclick="changePage(${totalPages})">${totalPages}</button>`;
+            }
+
+            html += `
+                <button class="page-btn" onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>Next →</button>
+            `;
+
+            pagination.innerHTML = html;
+        }
+
+        function changePage(page) {
+            const totalPages = Math.ceil(filteredScans.length / itemsPerPage);
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            renderTable();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function viewScanDetails(index) {
+            const scan = filteredScans[index];
+            const tab = await chrome.tabs.create({
+                url: chrome.runtime.getURL('scan_result.html'),
+                active: true
+            });
+
+            await chrome.storage.local.set({
+                [`scanResult_${tab.id}`]: {
+                    downloadId: null,
+                    scanResult: scan.fullResult || {
+                        filename: scan.filename,
+                        is_safe: scan.is_safe,
+                        recommendation: scan.recommendation,
+                        risks: scan.risks || [],
+                        file_size: scan.file_size || 0,
+                        file_hash: scan.file_hash || 'N/A',
+                        scan_time: scan.timestamp ? new Date(scan.timestamp).toISOString() : new Date().toISOString(),
+                        confidence: scan.confidence || 'medium',
+                        file_type_detected: scan.file_type_detected || 'Unknown',
+                        threat_modeling: scan.fullResult?.threat_modeling,
+                        security_testing: scan.fullResult?.security_testing
+                    },
+                    timestamp: scan.timestamp || Date.now(),
+                    isHistorical: true
+                }
+            });
+        }
+
+        async function deleteScan(index) {
+            if (!confirm('Delete this scan log?')) return;
+
+            const scanToDelete = filteredScans[index];
+            const originalIndex = allScans.findIndex(s =>
+                s.timestamp === scanToDelete.timestamp &&
+                s.filename === scanToDelete.filename
+            );
+
+            if (originalIndex !== -1) {
+                allScans.splice(originalIndex, 1);
+                await chrome.storage.local.set({ recentScans: allScans });
+
+                filteredScans = filteredScans.filter((_, i) => i !== index);
+                updateStats();
+
+                if (filteredScans.length === 0 || (currentPage - 1) * itemsPerPage >= filteredScans.length) {
+                    currentPage = Math.max(1, currentPage - 1);
+                }
+
+                renderTable();
+            }
+        }
+
+        async function clearAllLogs() {
+            if (!confirm('Are you sure you want to delete ALL scan logs? This cannot be undone.')) return;
+
+            await chrome.storage.local.set({ recentScans: [] });
+            allScans = [];
+            filteredScans = [];
+            updateStats();
+            renderTable();
+        }
+
+        function exportToCSV() {
+            if (filteredScans.length === 0) {
+                alert('No scans to export');
+                return;
+            }
+
+            const headers = ['Timestamp', 'Filename', 'Status', 'Recommendation', 'Risk Count', 'Threats', 'Vulnerabilities', 'File Size', 'File Type', 'Confidence', 'Hash'];
+            const rows = filteredScans.map(scan => [
+                new Date(scan.timestamp).toISOString(),
+                scan.filename,
+                scan.is_safe ? 'Safe' : 'Unsafe',
+                scan.recommendation,
+                scan.risks ? scan.risks.length : 0,
+                scan.fullResult?.threat_modeling?.threat_count || 0,
+                scan.fullResult?.security_testing?.vulnerability_count || 0,
+                scan.file_size || 0,
+                scan.file_type_detected || 'Unknown',
+                scan.confidence || 'medium',
+                scan.file_hash || 'N/A'
+            ]);
+
+            const csv = [headers, ...rows].map(row =>
+                row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+            ).join('\n');
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `docdefender-logs-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function formatFileSize(bytes) {
+            if (!bytes) return '0 B';
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = parseInt(Math.floor(Math.log(bytes) / Math.log(1024)));
+            return Math.round(bytes / Math.pow(1024, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.toString().replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+</body>
+</html>

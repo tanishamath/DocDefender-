@@ -1,0 +1,19 @@
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background circle -->
+  <circle cx="64" cy="64" r="60" fill="#667eea" stroke="#764ba2" stroke-width="8"/>
+
+  <!-- Shield shape -->
+  <path d="M64 20 L50 30 L50 70 Q50 85 64 95 Q78 85 78 70 L78 30 Z" fill="white" opacity="0.95"/>
+
+  <!-- Inner shield details -->
+  <path d="M64 28 L54 35 L54 68 Q54 78 64 85 Q74 78 74 68 L74 35 Z" fill="#667eea"/>
+
+  <!-- Document icon in center -->
+  <rect x="58" y="45" width="12" height="16" fill="white" rx="1"/>
+  <line x1="60" y1="49" x2="68" y2="49" stroke="#667eea" stroke-width="1"/>
+  <line x1="60" y1="52" x2="68" y2="52" stroke="#667eea" stroke-width="1"/>
+  <line x1="60" y1="55" x2="66" y2="55" stroke="#667eea" stroke-width="1"/>
+
+  <!-- Checkmark -->
+  <path d="M59 58 L62 61 L69 54" stroke="#00b894" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

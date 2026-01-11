@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocDefender - Advanced Settings</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .settings-section {
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid #e1e8ed;
+        }
+
+        .settings-section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #2d3436;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .setting-item {
+            margin-bottom: 25px;
+        }
+
+        .setting-label {
+            font-weight: 500;
+            color: #2d3436;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .setting-description {
+            font-size: 0.85rem;
+            color: #636e72;
+            margin-bottom: 10px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+            margin-right: 10px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #ccc;
+            transition: 0.4s;
+            border-radius: 30px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background: #667eea;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+
+        select, input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border 0.3s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-item label {
+            cursor: pointer;
+            font-size: 0.95rem;
+            color: #2d3436;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #e1e8ed;
+            color: #2d3436;
+        }
+
+        .btn-secondary:hover {
+            background: #d3dce6;
+        }
+
+        .btn-danger {
+            background: #e17055;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #d63031;
+            transform: translateY(-2px);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e1e8ed;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-size: 0.9rem;
+            color: #0c5460;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-size: 0.9rem;
+            color: #856404;
+        }
+
+        .danger-box {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-size: 0.9rem;
+            color: #721c24;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #636e72;
+            margin-top: 5px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .notification.success {
+            background: #00b894;
+        }
+
+        .notification.error {
+            background: #e17055;
+        }
+
+        .notification.info {
+            background: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>âš™ï¸ Advanced Settings</h1>
+            <p>Configure DocDefender security preferences and behavior</p>
+        </div>
+
+        <div class="content">
+            <!-- Statistics Section -->
+            <div class="settings-section">
+                <div class="section-title">ðŸ“Š Statistics</div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-number" id="totalScans">0</span>
+                        <span class="stat-label">Total Scans</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="threatsBlocked">0</span>
+                        <span class="stat-label">Threats Blocked</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="scansToday">0</span>
+                        <span class="stat-label">Scans Today</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Settings -->
+            <div class="settings-section">
+                <div class="section-title">ðŸ›¡ï¸ Security Settings</div>
+
+                <div class="setting-item">
+                    <label class="setting-label">Protection Status</label>
+                    <div class="setting-description">Enable or disable real-time file scanning</div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="enableProtection" checked>
+                        <span class="slider"></span>
+                    </label>
+                    <span id="protectionStatus">Enabled</span>
+                </div>
+
+                <div class="setting-item">
+                    <label class="setting-label">Security Level</label>
+                    <div class="setting-description">Higher levels provide stricter security checks but may flag more files</div>
+                    <select id="securityLevel">
+                        <option value="low">Low - Minimal scanning</option>
+                        <option value="medium" selected>Medium - Balanced protection</option>
+                        <option value="high">High - Maximum security</option>
+                    </select>
+                </div>
+
+                <div class="setting-item">
+                    <label class="setting-label">Scan Timeout (seconds)</label>
+                    <div class="setting-description">Maximum time to wait for scan completion</div>
+                    <input type="number" id="scanTimeout" min="10" max="120" value="30">
+                </div>
+
+                <div class="setting-item">
+                    <label class="setting-label">Auto-Block Threshold</label>
+                    <div class="setting-description">Automatically block files with this many or more risks</div>
+                    <input type="number" id="autoBlockThreshold" min="1" max="10" value="3">
+                </div>
+            </div>
+
+            <!-- File Type Settings -->
+            <div class="settings-section">
+                <div class="section-title">ðŸ“ File Types to Scan</div>
+                <div class="setting-description">Select which file types should be scanned</div>
+                <div class="info-box">ðŸ’¡ Tip: Scanning all file types provides better protection but may slow down downloads</div>
+
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="scanPDF" checked>
+                        <label for="scanPDF">PDF Files (.pdf)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="scanDoc" checked>
+                        <label for="scanDoc">Documents (.doc, .docx, .rtf)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="scanExe" checked>
+                        <label for="scanExe">Executables (.exe, .msi, .bat, .cmd)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="scanArchive" checked>
+                        <label for="scanArchive">Archives (.zip, .rar, .7z)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="scanScript" checked>
+                        <label for="scanScript">Scripts (.js, .vbs, .ps1)</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Settings -->
+            <div class="settings-section">
+                <div class="section-title">ðŸ”¬ Analysis Settings</div>
+
+                <div class="setting-item">
+                    <label class="setting-label">Enable Threat Modeling</label>
+                    <div class="setting-description">Perform STRIDE threat analysis on files</div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="enableThreatModeling" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <label class="setting-label">Enable Security Testing</label>
+                    <div class="setting-description">Perform vulnerability scanning on file contents</div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="enableSecurityTesting" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <label class="setting-label">Deep Content Analysis</label>
+                    <div class="setting-description">Perform in-depth analysis of file contents (slower but more thorough)</div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="deepAnalysis">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Notification Settings -->
+            <div class="settings-section">
+                <div class="section-title">ðŸ”” Notification Settings</div>
+
+                <div class="setting-item">
+                    <label class="setting-label">Show Desktop Notifications</label>
+                    <div class="setting-description">Display system notifications for scan results</div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="showNotifications" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <label class="setting-label">Persistent Notifications</label>
+                    <div class="setting-description">Keep notifications visible until user action</div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="persistentNotifications" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <label class="setting-label">Notification Sound</label>
+                    <div class="setting-description">Play sound when threats are detected</div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="notificationSound">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Backend Settings -->
+            <div class="settings-section">
+                <div class="section-title">ðŸ”Œ Backend Configuration</div>
+
+                <div class="setting-item">
+                    <label class="setting-label">Backend URL</label>
+                    <div class="setting-description">URL of the DocDefender scanning backend</div>
+                    <input type="text" id="backendUrl" value="http://127.0.0.1:8000" placeholder="http://127.0.0.1:8000">
+                </div>
+
+                <div class="setting-item">
+                    <button class="btn btn-secondary" id="testConnectionBtn">ðŸ”— Test Connection</button>
+                    <span id="connectionStatus" style="margin-left: 15px; font-weight: 500;"></span>
+                </div>
+
+                <div class="info-box">
+                    â„¹ï¸ The backend service must be running for file scanning to work. Start it with: <code>python main.py</code>
+                </div>
+            </div>
+
+            <!-- Data Management -->
+            <div class="settings-section">
+                <div class="section-title">ðŸ’¾ Data Management</div>
+
+                <div class="setting-item">
+                    <label class="setting-label">Maximum Scan History</label>
+                    <div class="setting-description">Maximum number of scan results to keep</div>
+                    <input type="number" id="maxHistory" min="10" max="500" value="50">
+                </div>
+
+                <div class="setting-item">
+                    <label class="setting-label">Auto-Clear Old Scans</label>
+                    <div class="setting-description">Automatically remove scans older than specified days</div>
+                    <select id="autoClearDays">
+                        <option value="0">Never</option>
+                        <option value="7">7 days</option>
+                        <option value="30" selected>30 days</option>
+                        <option value="90">90 days</option>
+                    </select>
+                </div>
+
+                <div class="warning-box">
+                    âš ï¸ Warning: Clearing data cannot be undone
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" id="exportDataBtn">ðŸ“¥ Export All Data</button>
+                    <button class="btn btn-danger" id="clearDataBtn">ðŸ—‘ï¸ Clear All Data</button>
+                </div>
+            </div>
+
+            <!-- Reset Settings -->
+            <div class="settings-section">
+                <div class="section-title">ðŸ”„ Reset</div>
+
+                <div class="danger-box">
+                    ðŸš¨ This will reset all settings to default values. Scan history will not be affected.
+                </div>
+
+                <button class="btn btn-danger" id="resetSettingsBtn">Reset to Defaults</button>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="saveBtn">ðŸ’¾ Save Settings</button>
+                <button class="btn btn-secondary" id="cancelBtn">âŒ Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script>
+        let settings = {};
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadSettings();
+            await loadStats();
+            setupEventListeners();
+            startRealtimeMonitoring();
+        });
+
+        function startRealtimeMonitoring() {
+            // Listen for storage changes
+            chrome.storage.onChanged.addListener((changes, namespace) => {
+                if (namespace === 'local') {
+                    if (changes.stats) {
+                        console.log('📊 Stats changed in settings');
+                        loadStats();
+                    }
+                }
+            });
+
+            // Polling backup
+            setInterval(() => {
+                loadStats();
+            }, 3000);
+
+            console.log('✅ Settings real-time monitoring started');
+        }
+
+        async function loadSettings() {
+            const result = await chrome.storage.local.get([
+                'enabled', 'scanTimeout', 'blockLevel', 'autoBlockThreshold',
+                'scanPDF', 'scanDoc', 'scanExe', 'scanArchive', 'scanScript',
+                'enableThreatModeling', 'enableSecurityTesting', 'deepAnalysis',
+                'showNotifications', 'persistentNotifications', 'notificationSound',
+                'backendUrl', 'maxHistory', 'autoClearDays'
+            ]);
+
+            settings = {
+                enabled: result.enabled !== undefined ? result.enabled : true,
+                scanTimeout: result.scanTimeout || 30000,
+                blockLevel: result.blockLevel || 'medium',
+                autoBlockThreshold: result.autoBlockThreshold || 3,
+                scanPDF: result.scanPDF !== undefined ? result.scanPDF : true,
+                scanDoc: result.scanDoc !== undefined ? result.scanDoc : true,
+                scanExe: result.scanExe !== undefined ? result.scanExe : true,
+                scanArchive: result.scanArchive !== undefined ? result.scanArchive : true,
+                scanScript: result.scanScript !== undefined ? result.scanScript : true,
+                enableThreatModeling: result.enableThreatModeling !== undefined ? result.enableThreatModeling : true,
+                enableSecurityTesting: result.enableSecurityTesting !== undefined ? result.enableSecurityTesting : true,
+                deepAnalysis: result.deepAnalysis || false,
+                showNotifications: result.showNotifications !== undefined ? result.showNotifications : true,
+                persistentNotifications: result.persistentNotifications !== undefined ? result.persistentNotifications : true,
+                notificationSound: result.notificationSound || false,
+                backendUrl: result.backendUrl || 'http://127.0.0.1:8000',
+                maxHistory: result.maxHistory || 50,
+                autoClearDays: result.autoClearDays || 30
+            };
+
+            applySettingsToUI();
+        }
+
+        function applySettingsToUI() {
+            document.getElementById('enableProtection').checked = settings.enabled;
+            document.getElementById('protectionStatus').textContent = settings.enabled ? 'Enabled' : 'Disabled';
+            document.getElementById('securityLevel').value = settings.blockLevel;
+            document.getElementById('scanTimeout').value = settings.scanTimeout / 1000;
+            document.getElementById('autoBlockThreshold').value = settings.autoBlockThreshold;
+
+            document.getElementById('scanPDF').checked = settings.scanPDF;
+            document.getElementById('scanDoc').checked = settings.scanDoc;
+            document.getElementById('scanExe').checked = settings.scanExe;
+            document.getElementById('scanArchive').checked = settings.scanArchive;
+            document.getElementById('scanScript').checked = settings.scanScript;
+
+            document.getElementById('enableThreatModeling').checked = settings.enableThreatModeling;
+            document.getElementById('enableSecurityTesting').checked = settings.enableSecurityTesting;
+            document.getElementById('deepAnalysis').checked = settings.deepAnalysis;
+
+            document.getElementById('showNotifications').checked = settings.showNotifications;
+            document.getElementById('persistentNotifications').checked = settings.persistentNotifications;
+            document.getElementById('notificationSound').checked = settings.notificationSound;
+
+            document.getElementById('backendUrl').value = settings.backendUrl;
+            document.getElementById('maxHistory').value = settings.maxHistory;
+            document.getElementById('autoClearDays').value = settings.autoClearDays;
+        }
+
+        async function loadStats() {
+            const result = await chrome.storage.local.get(['stats']);
+            const stats = result.stats || { scansToday: 0, threatsBlocked: 0, totalScans: 0 };
+
+            document.getElementById('totalScans').textContent = stats.totalScans;
+            document.getElementById('threatsBlocked').textContent = stats.threatsBlocked;
+            document.getElementById('scansToday').textContent = stats.scansToday;
+        }
+
+        function setupEventListeners() {
+            document.getElementById('enableProtection').addEventListener('change', (e) => {
+                document.getElementById('protectionStatus').textContent = e.target.checked ? 'Enabled' : 'Disabled';
+            });
+
+            document.getElementById('testConnectionBtn').addEventListener('click', testBackendConnection);
+            document.getElementById('exportDataBtn').addEventListener('click', exportAllData);
+            document.getElementById('clearDataBtn').addEventListener('click', clearAllData);
+            document.getElementById('resetSettingsBtn').addEventListener('click', resetSettings);
+            document.getElementById('saveBtn').addEventListener('click', saveSettings);
+            document.getElementById('cancelBtn').addEventListener('click', () => window.close());
+        }
+
+        async function testBackendConnection() {
+            const btn = document.getElementById('testConnectionBtn');
+            const status = document.getElementById('connectionStatus');
+            const url = document.getElementById('backendUrl').value;
+
+            btn.disabled = true;
+            btn.textContent = 'ðŸ”„ Testing...';
+            status.textContent = '';
+
+            try {
+                const response = await fetch(`${url}/health`, { method: 'GET' });
+                if (response.ok) {
+                    status.textContent = 'âœ… Connected';
+                    status.style.color = '#00b894';
+                    showNotification('Backend connection successful', 'success');
+                } else {
+                    throw new Error('Connection failed');
+                }
+            } catch (error) {
+                status.textContent = 'âŒ Failed';
+                status.style.color = '#e17055';
+                showNotification('Cannot connect to backend. Make sure it is running.', 'error');
+            }
+
+            btn.disabled = false;
+            btn.textContent = 'ðŸ”— Test Connection';
+        }
+
+        async function saveSettings() {
+            const newSettings = {
+                enabled: document.getElementById('enableProtection').checked,
+                scanTimeout: parseInt(document.getElementById('scanTimeout').value) * 1000,
+                blockLevel: document.getElementById('securityLevel').value,
+                autoBlockThreshold: parseInt(document.getElementById('autoBlockThreshold').value),
+                scanPDF: document.getElementById('scanPDF').checked,
+                scanDoc: document.getElementById('scanDoc').checked,
+                scanExe: document.getElementById('scanExe').checked,
+                scanArchive: document.getElementById('scanArchive').checked,
+                scanScript: document.getElementById('scanScript').checked,
+                enableThreatModeling: document.getElementById('enableThreatModeling').checked,
+                enableSecurityTesting: document.getElementById('enableSecurityTesting').checked,
+                deepAnalysis: document.getElementById('deepAnalysis').checked,
+                showNotifications: document.getElementById('showNotifications').checked,
+                persistentNotifications: document.getElementById('persistentNotifications').checked,
+                notificationSound: document.getElementById('notificationSound').checked,
+                backendUrl: document.getElementById('backendUrl').value,
+                maxHistory: parseInt(document.getElementById('maxHistory').value),
+                autoClearDays: parseInt(document.getElementById('autoClearDays').value)
+            };
+
+            await chrome.storage.local.set(newSettings);
+
+            // Notify background script of settings change
+            chrome.runtime.sendMessage({ action: 'updateSettings', settings: newSettings });
+
+            showNotification('Settings saved successfully!', 'success');
+            setTimeout(() => window.close(), 1500);
+        }
+
+        async function exportAllData() {
+            const result = await chrome.storage.local.get(['recentScans', 'stats']);
+            const data = {
+                scans: result.recentScans || [],
+                stats: result.stats || {},
+                exportDate: new Date().toISOString()
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `docdefender-export-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            showNotification('Data exported successfully', 'success');
+        }
+
+        async function clearAllData() {
+            if (!confirm('Are you sure you want to delete ALL scan history and statistics? This cannot be undone!')) {
+                return;
+            }
+
+            await chrome.storage.local.set({
+                recentScans: [],
+                stats: {
+                    scansToday: 0,
+                    threatsBlocked: 0,
+                    totalScans: 0,
+                    lastReset: new Date().toDateString()
+                }
+            });
+
+            await loadStats();
+            showNotification('All data cleared', 'info');
+        }
+
+        async function resetSettings() {
+            if (!confirm('Reset all settings to default values?')) {
+                return;
+            }
+
+            const defaultSettings = {
+                enabled: true,
+                scanTimeout: 30000,
+                blockLevel: 'medium',
+                autoBlockThreshold: 3,
+                scanPDF: true,
+                scanDoc: true,
+                scanExe: true,
+                scanArchive: true,
+                scanScript: true,
+                enableThreatModeling: true,
+                enableSecurityTesting: true,
+                deepAnalysis: false,
+                showNotifications: true,
+                persistentNotifications: true,
+                notificationSound: false,
+                backendUrl: 'http://127.0.0.1:8000',
+                maxHistory: 50,
+                autoClearDays: 30
+            };
+
+            await chrome.storage.local.set(defaultSettings);
+            settings = defaultSettings;
+            applySettingsToUI();
+            showNotification('Settings reset to defaults', 'info');
+        }
+
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

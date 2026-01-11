@@ -1,0 +1,18 @@
+# DocDefender - Enhanced with CIA Triad Cryptography
+# Core FastAPI dependencies
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+
+# File analysis (core)
+pdfminer.six==20221105
+python-magic-bin==0.4.14  # Windows-specific version
+oletools==0.60.1
+
+# Cryptography for CIA Triad
+cryptography==41.0.7
+
+# Security and utilities
+requests==2.31.0
+python-jose[cryptography]==3.3.0
+aiofiles==23.2.1
